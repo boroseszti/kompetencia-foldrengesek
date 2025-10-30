@@ -1,0 +1,539 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Matematikai Kompetenciafeladatok - Földrengések</title>
+    <!-- Tailwind CSS betöltése --><script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* Egyedi Tailwind konfiguráció a jobb olvashatóságért és stílusért */
+        :root {
+            --color-primary: #ef4444; /* red-500 */
+            --color-secondary: #fef3c7; /* amber-100 */
+            --color-text: #1f2937; /* gray-800 */
+        }
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f7f7f7;
+            color: var(--color-text);
+            line-height: 1.6;
+        }
+        .task-card {
+            background-color: white;
+            padding: 1.5rem;
+            border-radius: 0.75rem;
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+            transition: transform 0.2s, box-shadow 0.2s;
+            border-left: 5px solid var(--color-primary);
+        }
+        .task-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.1);
+        }
+        .task-header {
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: var(--color-primary);
+            margin-bottom: 0.75rem;
+            border-bottom: 2px solid #fecaca;
+            padding-bottom: 0.5rem;
+        }
+        .solution-box {
+            margin-top: 1rem;
+            display: flex;
+            gap: 0.5rem;
+            align-items: center;
+        }
+        .solution-box input[type="text"] {
+            padding: 0.5rem;
+            border: 2px solid #d1d5db;
+            border-radius: 0.5rem;
+            flex-grow: 1;
+        }
+        .solution-box button {
+            background-color: var(--color-primary);
+            color: white;
+            padding: 0.5rem 1rem;
+            border-radius: 0.5rem;
+            font-weight: 600;
+            transition: background-color 0.2s;
+        }
+        .solution-box button:hover {
+            background-color: #b91c1c; /* red-700 */
+        }
+        /* Canvas stílus az animációhoz */
+        #waveAnimationCanvas {
+            background-color: #f0f8ff; /* Light blue background for contrast */
+            border: 2px solid #a0a0a0;
+            border-radius: 0.5rem;
+        }
+    </style>
+</head>
+<body class="p-4 sm:p-8">
+
+    <div class="max-w-6xl mx-auto">
+        <!-- Főcím és Bevezetés --><header class="text-center mb-12 p-6 bg-red-500 text-white rounded-xl shadow-lg">
+            <h1 class="text-4xl sm:text-5xl font-extrabold mb-2 tracking-tight">
+                Földrengések matematikája
+            </h1>
+            <p class="text-xl font-light opacity-90">
+                Kompetencia feladatok 4–8. évfolyamosoknak valós adatok alapján
+            </p>
+        </header>
+
+        <!-- Kép a földrengés illusztrálására --><div class="mb-12 text-center">
+            <svg class="mx-auto w-full max-w-4xl h-40" viewBox="0 0 800 150" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="seismographTitle">
+                <title id="seismographTitle">Szeizmográf felvétel - Földrengési hullámok</title>
+                <!-- Háttér és tengely --><rect width="800" height="150" fill="#fcfcfc" stroke="#ccc" stroke-width="1" rx="5"/>
+                <line x1="0" y1="75" x2="800" x2="75" stroke="#ccc" stroke-dasharray="4 4" stroke-width="1"/>
+                
+                <!-- Hullámvonal (Seismogram) --><!-- Kezdeti nyugalom --><path d="M 0 75 L 100 75" fill="none" stroke="#ef4444" stroke-width="3" />
+                
+                <!-- P-hullám (kis amplitúdó, nagyobb frekvencia) --><path d="M 100 75 
+                         C 120 65, 140 85, 160 75
+                         C 180 68, 200 82, 220 75
+                         C 240 70, 260 80, 280 75" fill="none" stroke="#ef4444" stroke-width="3" />
+
+                <!-- Átmenet --><path d="M 280 75 L 350 75" fill="none" stroke="#ef4444" stroke-width="3" />
+                
+                <!-- S-hullám és Felületi hullámok (nagy amplitúdó) --><path d="M 350 75 
+                         C 370 50, 400 100, 430 75
+                         C 460 30, 490 120, 520 75
+                         C 540 60, 560 90, 580 75
+                         C 600 40, 630 110, 660 75
+                         C 690 65, 710 85, 730 75" fill="none" stroke="#ef4444" stroke-width="3" />
+                
+                <!-- Csökkenés --><path d="M 730 75 L 800 75" fill="none" stroke="#ef4444" stroke-width="3" />
+
+                <!-- Címkék --><text x="150" y="25" fill="#1f2937" font-size="14" font-weight="600">P-hullám érkezése</text>
+                <text x="500" y="25" fill="#1f2937" font-size="14" font-weight="600">S-hullám / Főrengés</text>
+
+            </svg>
+            <p class="text-sm text-gray-500 mt-2">Földrengési hullámok felvétele (Szeizmográma)</p>
+        </div>
+
+        <section class="mb-12 p-6 bg-yellow-100 border-l-4 border-yellow-500 rounded-lg">
+            <h2 class="text-2xl font-semibold mb-3 text-gray-800">Miért éppen a Földrengések?</h2>
+            <p class="text-gray-700">
+                A földrengések és a szeizmológia izgalmas, valós adatokkal teli területet jelentenek, ahol a matematika segít megérteni a természeti jelenségek erejét, terjedését és gyakoriságát. Ezek a feladatok a valóságban használt számítási módszereket, arányosságot és adatelemzést gyakorolják, fejlesztve ezzel a problémamegoldó kompetenciádat.
+            </p>
+        </section>
+
+        <!-- Feladatok Evfolyamonkent --><main id="tasks">
+
+            <!-- 4. ÉVFOLYAM (Egész számok, alapműveletek, egyszerű adatok) --><h2 class="text-3xl font-bold mt-12 mb-6 text-red-600 border-b-4 border-red-300 pb-2">
+                4. Évfolyam
+            </h2>
+            <div class="grid md:grid-cols-3 gap-6">
+
+                <!-- 4. évf. - 1. feladat: Műveletsor (összeadás/kivonás) --><div class="task-card">
+                    <div class="task-header">1. A Történelmi Épületek Kora</div>
+                    <p class="text-sm text-gray-500 mb-3">Kompetencia: Számtani alapkészségek, adatok értelmezése.</p>
+                    <p>Az 1763-as komáromi földrengésben megsérült egy régi templom, amelyet 1354-ben építették. A rengés után 12 évvel restaurálták. Hány éves volt a templom a restaurálás befejezésekor?</p>
+                    <div class="solution-box">
+                        <input type="text" placeholder="Évek száma">
+                        <button onclick="checkAnswer(4, 1)">Ellenőrzés</button>
+                    </div>
+                </div>
+
+                <!-- 4. évf. - 2. feladat: Szöveges (kerület, távolság) --><div class="task-card">
+                    <div class="task-header">2. A Szeizmológiai Állomás</div>
+                    <p class="text-sm text-gray-500 mb-3">Kompetencia: Mérés, geometria alapjai, szöveges feladatok.</p>
+                    <p>Egy kis szeizmológiai állomás egy négyzet alakú teleken található. A telek kerületét egy drótkerítéssel szeretnék megerősíteni. Ha a telek oldalhossza 28 méter, hány méter kerítésre van szükség összesen?</p>
+                    <div class="solution-box">
+                        <input type="text" placeholder="Hossz (méter)">
+                        <button onclick="checkAnswer(4, 2)">Ellenőrzés</button>
+                    </div>
+                </div>
+
+                <!-- 4. évf. - 3. feladat: Logika (táblázat, idővonal) --><div class="task-card">
+                    <div class="task-header">3. A Mentőcsapat Indulása</div>
+                    <p class="text-sm text-gray-500 mb-3">Kompetencia: Adatkezelés, időpontok, logikai következtetés.</p>
+                    <p>Egy távoli országban reggel 7:45-kor történt a földrengés. A mentőcsapat indulását 3 óra 20 perccel később rendelték el. Mikor indult útnak a mentőcsapat? (Írd le az időpontot, pl. ÓÓ:PP formában.)</p>
+                    <div class="solution-box">
+                        <input type="text" placeholder="Időpont (pl. ÓÓ:PP)">
+                        <button onclick="checkAnswer(4, 3)">Ellenőrzés</button>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- 5. ÉVFOLYAM (Törtek, tizedes törtek, átlag, mértékegység) --><h2 class="text-3xl font-bold mt-12 mb-6 text-red-600 border-b-4 border-red-300 pb-2">
+                5. Évfolyam
+            </h2>
+            <div class="grid md:grid-cols-3 gap-6">
+
+                <!-- 5. évf. - 1. feladat: Tizedes törtek, átlag --><div class="task-card">
+                    <div class="task-header">4. A Rengések Átlagos Erőssége</div>
+                    <p class="text-sm text-gray-500 mb-3">Kompetencia: Tizedes törtek összehasonlítása, átlag számítása.</p>
+                    <p>Egy hét alatt négy utórengést mértek, a Richter-skála szerint: 4,3; 5,1; 3,9; 4,7. Számítsd ki az utórengések átlagos erősségét (egy tizedes pontossággal).</p>
+                    <div class="solution-box">
+                        <input type="text" placeholder="Átlagos erősség">
+                        <button onclick="checkAnswer(5, 1)">Ellenőrzés</button>
+                    </div>
+                </div>
+
+                <!-- 5. évf. - 2. feladat: Mértékegység átváltás --><div class="task-card">
+                    <div class="task-header">5. A Cunami sebessége</div>
+                    <p class="text-sm text-gray-500 mb-3">Kompetencia: Mértékegység átváltás (idő/távolság).</p>
+                    <p>Egy földrengés okozta cunami hullámát 720 km/óra sebességgel mérték az óceánban. Fejezd ki ezt a sebességet méter/másodpercben (m/s).</p>
+                    <div class="solution-box">
+                        <input type="text" placeholder="Sebesség (m/s)">
+                        <button onclick="checkAnswer(5, 2)">Ellenőrzés</button>
+                    </div>
+                </div>
+
+                <!-- 5. évf. - 3. feladat: Törtek (adatkezelés) --><div class="task-card">
+                    <div class="task-header">6. A Segélyszállítmány elosztása</div>
+                    <p class="text-sm text-gray-500 mb-3">Kompetencia: Törtek használata, arányok megértése.</p>
+                    <p>Összesen 120 tonna segélyszállítmány érkezett a katasztrófa sújtotta területre. Ennek 3/5 része élelmiszer, a többi gyógyszer és sátor. Hány tonna élelmiszer érkezett?</p>
+                    <div class="solution-box">
+                        <input type="text" placeholder="Tonnaszám">
+                        <button onclick="checkAnswer(5, 3)">Ellenőrzés</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 6. ÉVFOLYAM (Arány, Százalék, Geometria - Koordináta) --><h2 class="text-3xl font-bold mt-12 mb-6 text-red-600 border-b-4 border-red-300 pb-2">
+                6. Évfolyam
+            </h2>
+            <div class="grid md:grid-cols-3 gap-6">
+
+                <!-- 6. évf. - 1. feladat: Arányosság --><div class="task-card">
+                    <div class="task-header">7. Az Épületek Kára</div>
+                    <p class="text-sm text-gray-500 mb-3">Kompetencia: Arányosság, törtek, szöveges feladat.</p>
+                    <p>Egy városban a földrengés után 15 épületet kellett lebontani, és 35 épületet sikerült megmenteni. Írd le egyszerűsített alakban a lebontott és a megmentett épületek számának arányát. (Pl. 5:10 helyett 1:2)</p>
+                    <div class="solution-box">
+                        <input type="text" placeholder="Arány (pl. 1:2)">
+                        <button onclick="checkAnswer(6, 1)">Ellenőrzés</button>
+                    </div>
+                </div>
+
+                <!-- 6. évf. - 2. feladat: Százalékszámítás --><div class="task-card">
+                    <div class="task-header">8. A Károsult Népesség</div>
+                    <p class="text-sm text-gray-500 mb-3">Kompetencia: Százalékszámítás alapja.</p>
+                    <p>Egy falu 1200 lakosából a földrengés 180 embert tett fedél nélkülivé. Hány százaléka vált a falu lakosságának hajléktalanná?</p>
+                    <div class="solution-box">
+                        <input type="text" placeholder="Százalék (%)">
+                        <button onclick="checkAnswer(6, 2)">Ellenőrzés</button>
+                    </div>
+                </div>
+
+                <!-- 6. évf. - 3. feladat: Koordinátageometria (raszter) --><div class="task-card">
+                    <div class="task-header">9. Az Epicentrum Térképen</div>
+                    <p class="text-sm text-gray-500 mb-3">Kompetencia: Koordináta-rendszer értelmezése.</p>
+                    <!-- MÓDOSÍTOTT SZÖVEG --><p>Egy térképen az epicentrumot a (+2; -3) pontban jelölték be. Egy mérőállomás az epicentrumtól 4 egységgel jobbra és 5 egységgel feljebb helyezkedik el. Mik a mérőállomás koordinátái?</p>
+                    <div class="solution-box">
+                        <input type="text" placeholder="Koordináták (pl. (x; y))">
+                        <button onclick="checkAnswer(6, 3)">Ellenőrzés</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 7. ÉVFOLYAM (Egyenlet, képlet, arányosság) --><h2 class="text-3xl font-bold mt-12 mb-6 text-red-600 border-b-4 border-red-300 pb-2">
+                7. Évfolyam
+            </h2>
+            <div class="grid md:grid-cols-3 gap-6">
+
+                <!-- 7. évf. - 1. feladat: Függvény/arányosság --><div class="task-card">
+                    <div class="task-header">10. A Szeizmikus Hullámok Távolsága</div>
+                    <p class="text-sm text-gray-500 mb-3">Kompetencia: Képlet alkalmazása, sebesség, idő, távolság.</p>
+                    <!-- MÓDOSÍTOTT SZÖVEG --><p>A földrengés epicentrumától való távolság (s) kiszámítható, ha ismerjük a P-hullám és az S-hullám érkezési ideje közötti különbséget (t<sub>kül</sub>) és sebességüket. Tegyük fel, hogy az S-hullám 4 km/s, a P-hullám 6 km/s sebességű. Ha t<sub>kül</sub> = 18 másodperc, milyen messze van az epicentrum?</p>
+                    
+                    <!-- ÚJ ANIMÁCIÓS SZEKCIÓ --><div class="mt-4 p-4 bg-blue-50 border border-blue-200 rounded-md">
+                        <h4 class="text-md font-semibold text-blue-800 mb-2">P- és S-hullámok animációja</h4>
+                        <p class="text-sm text-gray-700 mb-3">
+                            Figyeld meg, hogyan terjed a gyorsabb P-hullám (piros) és a lassabb S-hullám (kék) a földrengés epicentrumától.
+                            A távolság egyre nő, de a lassabb hullám egyre jobban lemarad.
+                        </p>
+                        <canvas id="waveAnimationCanvas" width="500" height="120"></canvas>
+                        <button id="startAnimationButton" class="mt-2 bg-blue-600 hover:bg-blue-700 text-white font-bold py-1 px-3 rounded text-sm">
+                            Animáció indítása
+                        </button>
+                        <div class="text-sm text-gray-600 mt-2">
+                            P-hullám pozíciója: <span id="pWavePos">0</span> km<br>
+                            S-hullám pozíciója: <span id="sWavePos">0</span> km<br>
+                            Eltelt idő: <span id="elapsedTime">0</span> s
+                        </div>
+                    </div>
+                    <!-- ANIMÁCIÓ SZEKCIÓ VÉGE --><div class="solution-box">
+                        <input type="text" placeholder="Távolság (km)">
+                        <button onclick="checkAnswer(7, 1)">Ellenőrzés</button>
+                    </div>
+                </div>
+
+                <!-- 7. évf. - 2. feladat: Algebra (egyenlet) --><div class="task-card">
+                    <div class="task-header">11. A Megerősített Épület</div>
+                    <p class="text-sm text-gray-500 mb-3">Kompetencia: Egyszerű egyenlet megoldása.</p>
+                    <!-- MÓDOSÍTOTT SZÖVEG --><p>Egy épület megerősítése 850 millió forintba került. Ez az összeg 50 millióval több, mint az eredeti építési költség kétszerese. Jelöld x-szel az eredeti építési költséget (millió Ft-ban), és oldd meg az egyenletet: 2x + 50 = 850.</p>
+                    <div class="solution-box">
+                        <input type="text" placeholder="Költség (millió Ft)">
+                        <button onclick="checkAnswer(7, 2)">Ellenőrzés</button>
+                    </div>
+                </div>
+
+                <!-- 7. évf. - 3. feladat: Modellezés (logaritmus bevezetése) --><div class="task-card">
+                    <div class="task-header">12. A Richter-skála logikája</div>
+                    <p class="text-sm text-gray-500 mb-3">Kompetencia: Modellezés, hatványozás, arányosság megértése.</p>
+                    <!-- MÓDOSÍTOTT SZÖVEG: Eltávolítva a "Számítás: (32 \times 32)" rész. --><p>Tudjuk, hogy a Richter-skála szerint 1-gyel nagyobb magnitúdó kb. 32-szer több energiát szabadít fel. Hányszor több energiát szabadít fel egy 7,0-es rengés, mint egy 5,0-es rengés?</p>
+                    <div class="solution-box">
+                        <input type="text" placeholder="Energiatöbbszörös">
+                        <button onclick="checkAnswer(7, 3)">Ellenőrzés</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 8. ÉVFOLYAM (Valószínűség, kombinatorika, komplex százalék) --><h2 class="text-3xl font-bold mt-12 mb-6 text-red-600 border-b-4 border-red-300 pb-2">
+                8. Évfolyam
+            </h2>
+            <div class="grid md:grid-cols-3 gap-6">
+
+                <!-- 8. évf. - 1. feladat: Valószínűségszámítás --><div class="task-card">
+                    <div class="task-header">13. A Statisztikai Előrejelzés</div>
+                    <p class="text-sm text-gray-500 mb-3">Kompetencia: Valószínűség számítás, statisztikai adatok.</p>
+                    <p>Egy szeizmikusan aktív régióban a statisztikák szerint 100 napból 20 napon mérnek 4,0-nél erősebb utórengést. Mennyi annak a valószínűsége (tört alakban), hogy egy véletlenszerűen kiválasztott napon <span class="font-bold">nem</span> mérnek 4,0-nél erősebb rengést?</p>
+                    <div class="solution-box">
+                        <!-- VÁLTOZTATÁS ITT --><input type="text" placeholder="Tört (pl. 1/2)">
+                        <button onclick="checkAnswer(8, 1)">Ellenőrzés</button>
+                    </div>
+                </div>
+
+                <!-- 8. évf. - 2. feladat: Kombinatorika --><div class="task-card">
+                    <div class="task-header">14. A Veszélyzónák Jelölése</div>
+                    <p class="text-sm text-gray-500 mb-3">Kompetencia: Kombinatorika (ismétlés nélküli variáció).</p>
+                    <!-- MÓDOSÍTOTT SZÖVEG --><p>Egy tudományos konferencián 5 mérőállomás adatai alapján vizsgálnak egy területet (A, B, C, D, E). A kutatócsoportnak minden méréshez 3 különböző mérőállomást kell kiválasztania. Hányféleképpen választható ki a 3 mérőállomás az 5 közül, ha a sorrend nem számít?</p>
+                    <div class="solution-box">
+                        <input type="text" placeholder="Lehetőségek száma">
+                        <button onclick="checkAnswer(8, 2)">Ellenőrzés</button>
+                    </div>
+                </div>
+
+                <!-- 8. évf. - 3. feladat: Százalék, komplex adatelemzés --><div class="task-card">
+                    <div class="task-header">15. Az Újjáépítési Terv</div>
+                    <p class="text-sm text-gray-500 mb-3">Kompetencia: Százalékszámítás, többszörös lépés.</p>
+                    <p>Egy városban a károk értéke 400 milliárd forint volt. Az újjáépítési költségeket 120%-ra becsülték a kárhoz képest, mivel jobb minőségű, földrengésbiztos anyagokat használnak. Mekkora az újjáépítés teljes költsége milliárd forintban?</p>
+                    <div class="solution-box">
+                        <input type="text" placeholder="Költség (milliárd Ft)">
+                        <button onclick="checkAnswer(8, 3)">Ellenőrzés</button>
+                    </div>
+                </div>
+            </div>
+
+        </main>
+
+        <!-- Lábjegyzet --><footer class="text-center mt-12 pt-6 border-t border-gray-300 text-gray-600">
+            <p>A feladatok a Nemzeti Alaptantervben (NAT) meghatározott matematikai kompetenciák fejlesztésére szolgálnak. (Richter-skála és egyéb adatok egyszerűsítettek.)</p>
+        </footer>
+    </div>
+
+    <!-- JavaScript (Egyszerű "ellenőrzés" logika a felhasználói élményért) --><script>
+        // A helyes válaszok tárolása
+        const correctAnswers = {
+            '4-1': 421,
+            '4-2': 112, // Frissítve: Már csak a kerületet kell megadni
+            '4-3': '11:05', // A 7:45 + 3:20 = 11:05 a helyes válasz
+            '5-1': 4.5, 
+            '5-2': 200, 
+            '5-3': 72, 
+            '6-1': '3:7', 
+            '6-2': 15, 
+            '6-3': '(6; 2)', 
+            '7-1': 216, 
+            '7-2': 400, 
+            '7-3': 1024, 
+            '8-1': '4/5', 
+            '8-2': 10, 
+            '8-3': 480, 
+        };
+
+        // Üzenetek
+        const successMessage = "🎉 Helyes! Kitűnő munkát végeztél a Földrengések matematikájában!";
+        const failureMessage = "❌ Sajnos a válasz nem pontos. Gondold át újra a feladatot!";
+
+        /**
+         * Ellenőrzi a felhasználó válaszát a megadott évfolyam és feladat szám alapján.
+         * @param {number} grade Évfolyam (pl. 4, 5, 6)
+         * @param {number} taskNum Feladat sorszáma (pl. 1, 2, 3)
+         */
+        function checkAnswer(grade, taskNum) {
+            const key = `${grade}-${taskNum}`;
+            
+            // Kiszámítjuk az 1-alapú sorszámot az összes feladatkártyán belül
+            const totalIndex = taskNum + 3 * (grade - 4);
+            
+            // Lekérdezzük az összes feladatkártyát
+            const allTaskCards = document.querySelectorAll('.task-card');
+            
+            // KIVÁLASZTJUK A MEGFELELŐ KÁRTYÁT a 0-alapú index alapján
+            const taskCardElement = allTaskCards[totalIndex - 1];
+
+            if (!taskCardElement) {
+                console.error(`Nem található feladatkártya a ${key} feladathoz (Index: ${totalIndex}).`);
+                return;
+            }
+
+            // Keressük a beviteli mezőt és a gombot a talált kártyán belül
+            const inputElement = taskCardElement.querySelector('input[type="text"]');
+            
+            if (!inputElement) {
+                console.error(`Nem található beviteli mező a ${key} feladathoz. Kártya megtalálva.`);
+                return;
+            }
+
+            // Tisztítás: szóközök eltávolítása, kisbetűssé alakítás
+            const userAnswerCleaned = inputElement.value.trim().toLowerCase().replace(/\s/g, ''); 
+            const correctAnswerCleaned = String(correctAnswers[key]).toLowerCase().replace(/\s/g, '');
+
+            let isCorrect = false;
+
+            // --- EGYEDI VALIDÁCIÓK ---
+
+            if (key === '4-3') {
+                // A 11:05 időpont ellenőrzése, elfogadja a . és a : elválasztót is
+                isCorrect = userAnswerCleaned === '11:05' || userAnswerCleaned === '11.05' || userAnswerCleaned === '11:5' || userAnswerCleaned === '11.5';
+            } else if (key === '6-3') {
+                // Koordináták (6; 2)
+                isCorrect = userAnswerCleaned === '(6;2)' || userAnswerCleaned === '6;2';
+            } else if (key === '8-1') {
+                // Valószínűség tört alakban (4/5 vagy tizedestört 0.8)
+                isCorrect = userAnswerCleaned === '4/5' || userAnswerCleaned === '0.8' || userAnswerCleaned === '80/100';
+            } else if (key === '6-1') {
+                // Arány (3:7)
+                isCorrect = userAnswerCleaned === '3:7';
+            } else if (key === '4-2') {
+                // Kerület: 112 (csak szám, a szöveget elveti)
+                isCorrect = userAnswerCleaned === '112';
+            } else {
+                 // --- ÁLTALÁNOS NUMERIKUS / STRING VALIDÁCIÓ ---
+
+                // Numerikus formátum előkészítése (tizedesvesszőt pontra cseréljük)
+                const userAnswerNumberFormat = userAnswerCleaned.replace(',', '.');
+                const numCorrect = parseFloat(correctAnswerCleaned.replace(',', '.')); 
+
+                const isCorrectAnswerNumeric = !isNaN(numCorrect);
+                
+                // A regex ellenőrzi, hogy a bemenet CSAK számból és opcionális tizedesjelből áll-e.
+                const isUserPurelyNumeric = /^-?\d+(\.\d+)?$/.test(userAnswerNumberFormat); 
+
+                if (isCorrectAnswerNumeric) {
+                    if (isUserPurelyNumeric) {
+                        const numUser = parseFloat(userAnswerNumberFormat);
+                        // Ha a helyes válasz szám, ÉS a felhasználó CSAK számot írt, akkor szám-összehasonlítás toleranciával
+                        isCorrect = Math.abs(numUser - numCorrect) < 0.01;
+                    } else {
+                        // Ha a helyes válasz szám, de a felhasználó más karaktert is adott mellé (pl. "421ft"), HIBÁS
+                        isCorrect = false;
+                    }
+                } else {
+                    // Ha a helyes válasz nem szám (pl. '3:7', ami már korábban le lett kezelve, vagy más szöveg), szigorú string összehasonlítás
+                    isCorrect = userAnswerCleaned === correctAnswerCleaned;
+                }
+            }
+
+
+            const resultMessage = document.createElement('p');
+            resultMessage.className = `mt-2 font-semibold transition-all duration-300 ${isCorrect ? 'text-green-600' : 'text-red-600'}`;
+            resultMessage.textContent = isCorrect ? successMessage : failureMessage;
+
+            // Régi üzenet eltávolítása
+            const oldMessage = inputElement.closest('.task-card').querySelector('.mt-2');
+            if (oldMessage) {
+                oldMessage.remove();
+            }
+
+            inputElement.closest('.task-card').appendChild(resultMessage);
+        }
+
+        // --- HULLÁM ANIMÁCIÓ LOGIKA ---
+        const canvas = document.getElementById('waveAnimationCanvas');
+        const ctx = canvas.getContext('2d');
+        const startButton = document.getElementById('startAnimationButton');
+        const pWavePosSpan = document.getElementById('pWavePos');
+        const sWavePosSpan = document.getElementById('sWavePos');
+        const elapsedTimeSpan = document.getElementById('elapsedTime');
+
+        const P_WAVE_SPEED_PX_PER_SEC = 25; // Virtuális P-hullám sebesség pixel/másodpercben
+        const S_WAVE_SPEED_PX_PER_SEC = 15; // Virtuális S-hullám sebesség pixel/másodpercben
+        const MAX_TIME = 25; // Másodpercben, amíg az animáció fut
+
+        let animationFrameId;
+        let startTime;
+
+        function draw() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            const currentTime = (performance.now() - startTime) / 1000; // Eltelt idő másodpercben
+
+            if (currentTime > MAX_TIME) {
+                cancelAnimationFrame(animationFrameId);
+                startButton.disabled = false; // Újraindítás engedélyezése
+                return;
+            }
+
+            // Epicentrum jelölése
+            ctx.fillStyle = '#333';
+            ctx.beginPath();
+            ctx.arc(20, canvas.height / 2, 5, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.fillText("Epicentrum", 25, canvas.height / 2 - 10);
+
+            // Mérőállomás jelölése (fix pozícióban)
+            const stationX = canvas.width - 20;
+            ctx.fillStyle = '#333';
+            ctx.beginPath();
+            ctx.rect(stationX - 2, canvas.height / 2 - 10, 4, 20);
+            ctx.fill();
+            ctx.fillText("Mérőállomás", stationX - 60, canvas.height / 2 - 10);
+
+
+            // P-hullám rajzolása
+            const pWaveX = 20 + currentTime * P_WAVE_SPEED_PX_PER_SEC;
+            if (pWaveX < stationX) {
+                ctx.strokeStyle = 'red';
+                ctx.lineWidth = 3;
+                ctx.beginPath();
+                ctx.arc(20, canvas.height / 2, pWaveX - 20, 0, Math.PI * 2);
+                ctx.stroke();
+                ctx.fillStyle = 'red';
+                ctx.fillText("P-hullám", pWaveX + 5, canvas.height / 2 - 20);
+            } else {
+                 ctx.fillStyle = 'red';
+                 ctx.fillText("P-hullám Érkezett!", stationX - 80, canvas.height / 2 - 40);
+            }
+            pWavePosSpan.textContent = ((pWaveX - 20) / (canvas.width - 40) * 500).toFixed(0); // Virtuális km kijelzés
+
+
+            // S-hullám rajzolása
+            const sWaveX = 20 + currentTime * S_WAVE_SPEED_PX_PER_SEC;
+             if (sWaveX < stationX) {
+                ctx.strokeStyle = 'blue';
+                ctx.lineWidth = 3;
+                ctx.beginPath();
+                ctx.arc(20, canvas.height / 2, sWaveX - 20, 0, Math.PI * 2);
+                ctx.stroke();
+                ctx.fillStyle = 'blue';
+                ctx.fillText("S-hullám", sWaveX + 5, canvas.height / 2 + 30);
+             } else {
+                 ctx.fillStyle = 'blue';
+                 ctx.fillText("S-hullám Érkezett!", stationX - 80, canvas.height / 2 + 40);
+             }
+            sWavePosSpan.textContent = ((sWaveX - 20) / (canvas.width - 40) * 500).toFixed(0); // Virtuális km kijelzés
+            
+            elapsedTimeSpan.textContent = currentTime.toFixed(1); // Idő kijelzés
+
+            animationFrameId = requestAnimationFrame(draw);
+        }
+
+        function startAnimation() {
+            startTime = performance.now();
+            startButton.disabled = true; // Gomb letiltása futás közben
+            cancelAnimationFrame(animationFrameId); // Előző animáció leállítása, ha fut
+            draw();
+        }
+
+        startButton.addEventListener('click', startAnimation);
+
+        // Első indítást töröltük, a gomb most már a felhasználóra vár.
+    </script>
+</body>
+</html>
